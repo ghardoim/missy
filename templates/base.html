@@ -1,0 +1,76 @@
+{% load static %}
+
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Missy{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{% url 'dashboard' %}">
+        Missy
+        <small>
+          {% if installation_settings %}
+            {{ installation_settings.church_name }}
+          {% endif %}
+        </small>
+      </a>
+
+      {% if user.is_authenticated %}
+        <button class="menu-button" type="button" aria-label="Abrir menu" onclick="document.querySelector('.nav').classList.toggle('open')">
+          ☰
+        </button>
+
+        <nav class="nav">
+          {% if perms.people.view_person %}
+            <a href="{% url 'person_list' %}">Pessoas</a>
+          {% endif %}
+
+          {% if perms.people.view_ministry %}
+            <a href="{% url 'ministry_list' %}">Ministérios</a>
+          {% endif %}
+
+          {% if perms.people.view_smallgroup %}
+            <a href="{% url 'small_group_list' %}">Pequenos grupos</a>
+          {% endif %}
+
+          {% if perms.cameras.view_camera %}
+            <a href="{% url 'camera_list' %}">Câmeras</a>
+          {% endif %}
+
+          {% if perms.appearances.view_appearance %}
+            <a href="{% url 'appearance_list' %}">Aparições</a>
+          {% endif %}
+
+          {% if perms.followups.view_followup %}
+            <a href="{% url 'followup_list' %}">Acompanhamentos</a>
+          {% endif %}
+
+          {% if perms.core.change_systemsettings %}
+            <a href="{% url 'settings_edit' %}">Configurações</a>
+          {% endif %}
+
+          {% if user.is_staff %}
+            <a href="{% url 'admin:index' %}">Admin</a>
+          {% endif %}
+
+          <form method="post" action="{% url 'logout' %}">
+            {% csrf_token %}
+            <button class="link-button">Sair</button>
+          </form>
+        </nav>
+      {% endif %}
+    </header>
+
+    <main class="container">
+      {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

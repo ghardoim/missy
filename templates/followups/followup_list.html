@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>Acompanhamentos</h1>
+      <p>Agenda pastoral inicial, sem automações.</p>
+    </div>
+
+    {% if perms.followups.add_followup %}
+      <a class="button" href="{% url 'followup_create' %}">Novo acompanhamento</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="filters card">
+    <label>
+      Status
+      <select name="status">
+        <option value="">Todos</option>
+        {% for value, label in statuses %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <button class="button secondary">Filtrar</button>
+  </form>
+
+  <section class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Pessoa</th>
+          <th>Motivo</th>
+          <th>Status</th>
+          <th>Responsável</th>
+          <th>Prazo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in followups %}
+          <tr>
+            <td>
+              <a href="{% url 'person_detail' item.person_id %}">{{ item.person }}</a>
+            </td>
+            <td>
+              {% if perms.followups.change_followup %}
+                <a href="{% url 'followup_update' item.pk %}">{{ item.reason }}</a>
+              {% else %}
+                {{ item.reason }}
+              {% endif %}
+            </td>
+            <td>{{ item.get_status_display }}</td>
+            <td>{{ item.assigned_to|default:"—" }}</td>
+            <td>{{ item.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">Nenhum acompanhamento.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

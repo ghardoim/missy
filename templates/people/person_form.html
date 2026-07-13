@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>
+        {% if person %}Editar {{ person.name }}{% else %}Cadastrar pessoa{% endif %}
+      </h1>
+      <p>Membros têm consentimento facial automático; visitantes permanecem sem consentimento.</p>
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="button">Salvar</button>
+    </form>
+  </section>
+{% endblock %}

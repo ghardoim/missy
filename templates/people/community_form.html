@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{{ title }}</h1>
+      <p>Selecione pelo menos um líder. Líderes devem ser membros ativos.</p>
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+
+      <div class="actions">
+        <button class="button">Salvar</button>
+        <a class="button secondary" href="{% url list_url_name %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

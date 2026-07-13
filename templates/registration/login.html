@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Entrar · Missy{% endblock %}
+
+{% block content %}
+  <section class="auth-card card">
+    <h1>Entrar no Missy</h1>
+
+    {% if form.errors %}
+      <p class="error">Usuário ou senha inválidos.</p>
+    {% endif %}
+
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="button">Entrar</button>
+    </form>
+  </section>
+{% endblock %}

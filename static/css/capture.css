@@ -1,0 +1,15 @@
+.capture-video-wrap {
+  position: relative;
+  margin: 20px 0;
+  line-height: 0;
+}
+
+.capture-video-wrap video {
+  margin: 0;
+}
+
+.capture-video-wrap #overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

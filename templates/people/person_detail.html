@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{{ person.name }}</h1>
+      <p>
+        {{ person.get_person_type_display }} · Última aparição:
+        {{ person.last_seen|date:"d/m/Y H:i"|default:"Nunca" }}
+      </p>
+    </div>
+
+    <div class="actions">
+      {% if perms.people.change_person %}
+        <a class="button secondary" href="{% url 'person_update' person.pk %}">Editar</a>
+      {% endif %}
+
+      {% if person.is_active and perms.people.deactivate_person %}
+        <form
+          method="post"
+          action="{% url 'person_deactivate' person.pk %}"
+          onsubmit="return confirm('Desativar esta pessoa?')"
+        >
+          {% csrf_token %}
+          <button class="button danger">Desativar</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-two">
+    <section class="card">
+      <h2>Cadastro</h2>
+      <dl class="details">
+        <dt>Telefone</dt>
+        <dd>{{ person.phone|default:"—" }}</dd>
+
+        <dt>E-mail</dt>
+        <dd>{{ person.email|default:"—" }}</dd>
+
+        <dt>Consentimento facial</dt>
+        <dd>
+          {% if person.facial_recognition_consent %}
+            Registrado em {{ person.consent_recorded_at|date:"d/m/Y H:i" }}
+          {% else %}
+            Não registrado
+          {% endif %}
+        </dd>
+
+        <dt>Observações</dt>
+        <dd>{{ person.notes|linebreaksbr|default:"—" }}</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Referências faciais</h2>
+
+      {% if perms.people.add_facereference %}
+        <form
+          method="post"
+          enctype="multipart/form-data"
+          action="{% url 'face_reference_add' person.pk %}"
+          class="stack compact"
+        >
+          {% csrf_token %}
+          {{ face_form.as_div }}
+          <button class="button">Adicionar foto</button>
+        </form>
+      {% endif %}
+
+      <div class="face-grid">
+        {% for ref in person.face_references.all %}
+          <div>
+            <img
+              src="{% url 'face_reference_image' ref.pk %}"
+              alt="Referência de {{ person.name }}"
+            >
+
+            {% if perms.people.delete_facereference %}
+              <form
+                method="post"
+                action="{% url 'face_reference_delete' ref.pk %}"
+                onsubmit="return confirm('Remover esta referência?')"
+              >
+                {% csrf_token %}
+                <button class="link-danger">Remover</button>
+              </form>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p>Nenhuma referência facial.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-header">
+        <h2>Acompanhamentos</h2>
+        {% if perms.followups.add_followup %}
+          <a href="{% url 'followup_create' %}?person={{ person.pk }}">Novo</a>
+        {% endif %}
+      </div>
+
+      <ul class="clean-list">
+        {% for item in followups %}
+          <li>
+            <a href="{% url 'followup_update' item.pk %}">{{ item.reason }}</a>
+            <span>{{ item.get_status_display }}</span>
+          </li>
+        {% empty %}
+          <li>Nenhum acompanhamento.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Histórico de aparições</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Câmera</th>
+              <th>Distância</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in appearances %}
+              <tr>
+                <td>{{ item.detected_at|date:"d/m/Y H:i:s" }}</td>
+                <td>{{ item.camera }}</td>
+                <td>{{ item.face_distance|floatformat:4|default:"—" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="3">Nenhuma aparição.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+{% endblock %}

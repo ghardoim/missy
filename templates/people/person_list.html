@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>Pessoas</h1>
+      <p>Membros e visitantes desta instalação.</p>
+    </div>
+
+    {% if perms.people.add_person %}
+      <a class="button" href="{% url 'person_create' %}">Cadastrar pessoa</a>
+    {% endif %}
+  </div>
+
+  <form class="filters card" method="get">
+    <label>
+      Buscar
+      <input name="q" value="{{ query }}" placeholder="Nome">
+    </label>
+
+    <label>
+      Tipo
+      <select name="type">
+        <option value="">Todos</option>
+        {% for value, label in types %}
+          <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>
+            {{ label }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <button class="button secondary">Filtrar</button>
+  </form>
+
+  <section class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Tipo</th>
+          <th>Última aparição</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for person in people %}
+          <tr>
+            <td>
+              <a href="{% url 'person_detail' person.pk %}">{{ person.name }}</a>
+            </td>
+            <td>{{ person.get_person_type_display }}</td>
+            <td>{{ person.last_seen_at|date:"d/m/Y H:i"|default:"Nunca" }}</td>
+            <td>{% if person.is_active %}Ativa{% else %}Inativa{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4">Nenhuma pessoa encontrada.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

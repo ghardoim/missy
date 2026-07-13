@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>
+        {% if camera %}Editar câmera{% else %}Cadastrar câmera{% endif %}
+      </h1>
+      <p>O identificador e o token são gerados automaticamente.</p>
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="button">Salvar</button>
+    </form>
+  </section>
+{% endblock %}

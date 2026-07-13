@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{{ community.name }}</h1>
+      <p>{% if community.is_active %}Ativo{% else %}Inativo{% endif %}</p>
+    </div>
+
+    <div class="actions">
+      <a class="button secondary" href="{% url list_url_name %}">Voltar</a>
+
+      {% if can_change %}
+        <a class="button" href="{% url update_url_name community.pk %}">Editar</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="grid-two">
+    <section class="card">
+      <h2>Descrição</h2>
+      <p>{{ community.description|linebreaksbr|default:"Nenhuma descrição." }}</p>
+    </section>
+
+    <section class="card">
+      <h2>Líderes</h2>
+      <ul class="clean-list">
+        {% for leader in community.leaders.all %}
+          <li>
+            <a href="{% url 'person_detail' leader.pk %}">{{ leader.name }}</a>
+            <span>{{ leader.get_person_type_display }}</span>
+          </li>
+        {% empty %}
+          <li>Nenhum líder cadastrado.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>{{ participant_label }}</h2>
+      <ul class="clean-list">
+        {% for person in participants %}
+          <li>
+            <a href="{% url 'person_detail' person.pk %}">{{ person.name }}</a>
+            <span>{{ person.get_person_type_display }}</span>
+          </li>
+        {% empty %}
+          <li>Nenhum participante cadastrado.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+{% endblock %}

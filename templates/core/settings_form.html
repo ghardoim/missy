@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>Configurações da igreja</h1>
+      <p>Registro único desta instalação.</p>
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <form method="post" enctype="multipart/form-data" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="button">Salvar configurações</button>
+    </form>
+  </section>
+{% endblock %}

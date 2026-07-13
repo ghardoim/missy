@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>Painel</h1>
+      <p>Visão geral da comunidade e da captura.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <article class="card stat">
+      <strong>{{ member_count }}</strong>
+      <span>Membros ativos</span>
+    </article>
+
+    <article class="card stat">
+      <strong>{{ visitor_count }}</strong>
+      <span>Visitantes ativos</span>
+    </article>
+
+    <article class="card stat">
+      <strong>{{ pending_followups|length }}</strong>
+      <span>Acompanhamentos exibidos</span>
+    </article>
+
+    <article class="card stat">
+      <strong>{{ cameras|length }}</strong>
+      <span>Câmeras</span>
+    </article>
+  </div>
+
+  <div class="grid-two">
+    <section class="card">
+      <h2>Vistos recentemente</h2>
+      <ul class="clean-list">
+        {% for person in recent_people %}
+          <li>
+            <a href="{% url 'person_detail' person.pk %}">{{ person.name }}</a>
+            <span>{{ person.last_seen_at|date:"d/m/Y H:i" }}</span>
+          </li>
+        {% empty %}
+          <li>Ninguém foi visto ainda.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Ausentes ou nunca vistos</h2>
+      <ul class="clean-list">
+        {% for person in absent_people %}
+          <li>
+            <a href="{% url 'person_detail' person.pk %}">{{ person.name }}</a>
+            <span>
+              {% if person.last_seen_at %}
+                {{ person.last_seen_at|date:"d/m/Y" }}
+              {% else %}
+                Nunca visto
+              {% endif %}
+            </span>
+          </li>
+        {% empty %}
+          <li>Nenhuma pessoa nessa faixa.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Acompanhamentos pendentes</h2>
+      <ul class="clean-list">
+        {% for item in pending_followups %}
+          <li>
+            <a href="{% url 'followup_update' item.pk %}">
+              {{ item.person }} — {{ item.reason }}
+            </a>
+            <span>{{ item.get_status_display }}</span>
+          </li>
+        {% empty %}
+          <li>Nenhum acompanhamento pendente.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Status das câmeras</h2>
+      <ul class="clean-list">
+        {% for camera in cameras %}
+          <li>
+            {% if perms.cameras.view_camera %}
+              <a href="{% url 'camera_list' %}">{{ camera.name }}</a>
+            {% else %}
+              {{ camera.name }}
+            {% endif %}
+            <span class="badge {% if camera.is_active %}success{% endif %}">
+              {% if camera.is_active %}Ativa{% else %}Inativa{% endif %}
+            </span>
+          </li>
+        {% empty %}
+          <li>Nenhuma câmera cadastrada.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    {% if perms.people.view_ministry %}
+      <section class="card">
+        <div class="section-header">
+          <h2>Ministérios</h2>
+          <a href="{% url 'ministry_list' %}">Ver todos</a>
+        </div>
+
+        <ul class="clean-list">
+          {% for ministry in ministries %}
+            <li>
+              <a href="{% url 'ministry_detail' ministry.pk %}">
+                {{ ministry.name }}
+              </a>
+              <span class="badge {% if ministry.is_active %}success{% endif %}">
+                {% if ministry.is_active %}Ativo{% else %}Inativo{% endif %}
+              </span>
+            </li>
+          {% empty %}
+            <li>Nenhum ministério cadastrado.</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
+    {% if perms.people.view_smallgroup %}
+      <section class="card">
+        <div class="section-header">
+          <h2>Pequenos grupos</h2>
+          <a href="{% url 'small_group_list' %}">Ver todos</a>
+        </div>
+
+        <ul class="clean-list">
+          {% for small_group in small_groups %}
+            <li>
+              <a href="{% url 'small_group_detail' small_group.pk %}">
+                {{ small_group.name }}
+              </a>
+              <span class="badge {% if small_group.is_active %}success{% endif %}">
+                {% if small_group.is_active %}Ativo{% else %}Inativo{% endif %}
+              </span>
+            </li>
+          {% empty %}
+            <li>Nenhum pequeno grupo cadastrado.</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

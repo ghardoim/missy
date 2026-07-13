@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{{ title }}</h1>
+      <p>Organize líderes e participantes da comunidade.</p>
+    </div>
+
+    {% if can_add %}
+      <a class="button" href="{% url create_url_name %}">
+        Cadastrar {{ singular }}
+      </a>
+    {% endif %}
+  </div>
+
+  <section class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Líderes</th>
+          <th>{{ participant_label }}</th>
+          <th>Estado</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for community in communities %}
+          <tr>
+            <td>
+              <a href="{% url detail_url_name community.pk %}">
+                {{ community.name }}
+              </a>
+            </td>
+            <td>
+              {% for leader in community.leaders.all %}
+                {{ leader.name }}{% if not forloop.last %}, {% endif %}
+              {% empty %}
+                —
+              {% endfor %}
+            </td>
+            <td>
+              {% if participant_relation == "members" %}
+                {{ community.members.count }}
+              {% else %}
+                {{ community.participants.count }}
+              {% endif %}
+            </td>
+            <td>{% if community.is_active %}Ativo{% else %}Inativo{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4">Nenhum cadastro encontrado.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

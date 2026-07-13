@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>Aparições</h1>
+      <p>Eventos consolidados pelo intervalo de deduplicação.</p>
+    </div>
+  </div>
+
+  <form method="get" class="filters card">
+    <label>
+      Pessoa
+      <select name="person">
+        <option value="">Todas</option>
+        {% for person in people %}
+          <option
+            value="{{ person.pk }}"
+            {% if filters.person == person.pk|stringformat:'s' %}selected{% endif %}
+          >
+            {{ person }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      Câmera
+      <select name="camera">
+        <option value="">Todas</option>
+        {% for camera in cameras %}
+          <option
+            value="{{ camera.pk }}"
+            {% if filters.camera == camera.pk|stringformat:'s' %}selected{% endif %}
+          >
+            {{ camera }}
+          </option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label>
+      De
+      <input type="date" name="from" value="{{ filters.from }}">
+    </label>
+
+    <label>
+      Até
+      <input type="date" name="to" value="{{ filters.to }}">
+    </label>
+
+    <button class="button secondary">Filtrar</button>
+  </form>
+
+  <section class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Pessoa</th>
+          <th>Câmera</th>
+          <th>Data</th>
+          <th>Distância facial</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in appearances %}
+          <tr>
+            <td>
+              <a href="{% url 'person_detail' item.person_id %}">{{ item.person }}</a>
+            </td>
+            <td>{{ item.camera }}</td>
+            <td>{{ item.detected_at|date:"d/m/Y H:i:s" }}</td>
+            <td>{{ item.face_distance|floatformat:4|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4">Nenhuma aparição encontrada.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

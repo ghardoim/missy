@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>Câmeras</h1>
+      <p>Dispositivos de captura separados do painel.</p>
+    </div>
+
+    {% if perms.cameras.add_camera %}
+      <a class="button" href="{% url 'camera_create' %}">Cadastrar câmera</a>
+    {% endif %}
+  </div>
+
+  <section class="card table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Nome</th>
+          <th>Estado</th>
+          <th>Último frame</th>
+          <th>Intervalo</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for camera in cameras %}
+          <tr>
+            <td>
+              {{ camera.name }}
+              <small class="block">{{ camera.identifier }}</small>
+            </td>
+            <td>
+              {% if camera.is_active %}
+                <span class="badge success">Ativa</span>
+              {% else %}
+                <span class="badge">Inativa</span>
+              {% endif %}
+            </td>
+            <td>{{ camera.last_frame_received_at|date:"d/m/Y H:i:s"|default:"Nunca" }}</td>
+            <td>{{ camera.capture_interval_ms }} ms</td>
+            <td class="actions">
+              {% if perms.cameras.change_camera %}
+                <a href="{% url 'camera_update' camera.pk %}">Editar</a>
+              {% endif %}
+
+              {% if camera.is_active %}
+                <a
+                  href="{% url 'camera_capture' camera.identifier %}?token={{ camera.access_token }}"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Abrir captura
+                </a>
+              {% endif %}
+
+              {% if perms.cameras.change_camera %}
+                <form
+                  method="post"
+                  action="{% url 'camera_rotate_token' camera.pk %}"
+                  onsubmit="return confirm('Regenerar o token? O link atual deixará de funcionar.')"
+                >
+                  {% csrf_token %}
+                  <button class="link-danger">Revogar token</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">Nenhuma câmera cadastrada.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}

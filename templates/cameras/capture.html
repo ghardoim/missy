@@ -1,0 +1,213 @@
+{% load static %}
+
+<!doctype html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Captura · {{ camera.name }}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/capture.css' %}">
+  </head>
+  <body class="capture-body">
+    <main class="capture-shell">
+      <h1>{{ camera.name }}</h1>
+      <p class="muted">Modo de captura Missy</p>
+
+      <div class="capture-video-wrap">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+      </div>
+
+      <canvas id="canvas" hidden></canvas>
+
+      <div id="status" class="capture-status">
+        Solicitando acesso à câmera…
+      </div>
+
+      <p class="capture-note">
+        As marcações mostram o nome reconhecido ou “Visitante”. Imagens e resultados
+        são temporários; esta tela não permite acesso aos cadastros ou ao histórico.
+      </p>
+    </main>
+
+    <script>
+      (() => {
+        const video = document.getElementById("video");
+        const canvas = document.getElementById("canvas");
+        const overlay = document.getElementById("overlay");
+        const status = document.getElementById("status");
+        const endpoint = "{% url 'camera_frame_upload' camera.identifier %}";
+        const token = "{{ token|escapejs }}";
+        const interval = {{ camera.capture_interval_ms }};
+
+        let sending = false;
+        let polling = false;
+
+        function setStatus(text, state = "") {
+          status.textContent = text;
+          status.dataset.state = state;
+        }
+
+        async function sendFrame() {
+          if (sending || video.readyState < 2 || document.hidden) {
+            return;
+          }
+
+          sending = true;
+
+          try {
+            const maxWidth = 960;
+            const scale = Math.min(1, maxWidth / video.videoWidth);
+            canvas.width = Math.round(video.videoWidth * scale);
+            canvas.height = Math.round(video.videoHeight * scale);
+            canvas
+              .getContext("2d")
+              .drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const blob = await new Promise((resolve) => {
+              canvas.toBlob(resolve, "image/jpeg", 0.72);
+            });
+
+            if (!blob) {
+              throw new Error("Falha ao comprimir o frame.");
+            }
+
+            const response = await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "image/jpeg",
+                "X-Camera-Token": token,
+              },
+              body: blob,
+            });
+
+            if (!response.ok) {
+              throw new Error(`Servidor respondeu ${response.status}.`);
+            }
+
+            setStatus(
+              `Transmitindo · último envio ${new Date().toLocaleTimeString()}`,
+              "ok",
+            );
+          } catch (error) {
+            setStatus(
+              `Conexão instável: ${error.message} Tentaremos novamente.`,
+              "error",
+            );
+          } finally {
+            sending = false;
+          }
+        }
+
+        function drawFaces(result) {
+          const sourceWidth = Number(result.width);
+          const sourceHeight = Number(result.height);
+          const displayWidth = video.clientWidth;
+          const displayHeight = video.clientHeight;
+
+          if (!sourceWidth || !sourceHeight || !displayWidth || !displayHeight) {
+            return;
+          }
+
+          const pixelRatio = window.devicePixelRatio || 1;
+          overlay.width = Math.round(displayWidth * pixelRatio);
+          overlay.height = Math.round(displayHeight * pixelRatio);
+          overlay.style.width = `${displayWidth}px`;
+          overlay.style.height = `${displayHeight}px`;
+
+          const context = overlay.getContext("2d");
+          context.scale(pixelRatio, pixelRatio);
+          context.clearRect(0, 0, displayWidth, displayHeight);
+
+          const scale = Math.min(
+            displayWidth / sourceWidth,
+            displayHeight / sourceHeight,
+          );
+          const offsetX = (displayWidth - sourceWidth * scale) / 2;
+          const offsetY = (displayHeight - sourceHeight * scale) / 2;
+
+          for (const face of result.faces || []) {
+            const [top, right, bottom, left] = face.location;
+            const x = offsetX + left * scale;
+            const y = offsetY + top * scale;
+            const width = (right - left) * scale;
+            const height = (bottom - top) * scale;
+            const color = face.recognized ? "#4ade80" : "#fbbf24";
+
+            context.strokeStyle = color;
+            context.lineWidth = 3;
+            context.strokeRect(x, y, width, height);
+            context.font = "bold 17px system-ui, sans-serif";
+
+            const labelWidth = context.measureText(face.label).width + 16;
+            const labelY = Math.max(0, y - 29);
+            context.fillStyle = color;
+            context.fillRect(x, labelY, labelWidth, 29);
+            context.fillStyle = "#111";
+            context.fillText(face.label, x + 8, labelY + 20);
+          }
+        }
+
+        async function pollResults() {
+          if (polling || document.hidden) {
+            return;
+          }
+
+          polling = true;
+
+          try {
+            const response = await fetch(endpoint, {
+              headers: { "X-Camera-Token": token },
+              cache: "no-store",
+            });
+
+            if (!response.ok) {
+              throw new Error(`Servidor respondeu ${response.status}.`);
+            }
+
+            drawFaces(await response.json());
+          } catch (error) {
+            console.warn(
+              "Resultado de reconhecimento indisponível:",
+              error.message,
+            );
+          } finally {
+            polling = false;
+          }
+        }
+
+        async function start() {
+          if (!navigator.mediaDevices?.getUserMedia) {
+            setStatus(
+              "Este navegador não oferece acesso à câmera.",
+              "error",
+            );
+            return;
+          }
+
+          try {
+            video.srcObject = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: "environment" },
+              audio: false,
+            });
+
+            await video.play();
+            setStatus("Câmera pronta. Iniciando transmissão…", "ok");
+            setInterval(sendFrame, interval);
+            setInterval(pollResults, 400);
+            sendFrame();
+            pollResults();
+          } catch (error) {
+            setStatus(
+              `Não foi possível acessar a câmera: ${error.message}`,
+              "error",
+            );
+          }
+        }
+
+        start();
+      })();
+    </script>
+  </body>
+</html>
