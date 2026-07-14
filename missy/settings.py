@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "cameras",
     "appearances",
     "followups",
+    "events",
     "recognition",
 ]
 

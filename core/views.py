@@ -1,4 +1,5 @@
-from datetime import timedelta
+import calendar
+from datetime import date, datetime, timedelta
 
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
@@ -12,11 +13,81 @@ from django.conf import settings as django_settings
 import redis
 
 from cameras.models import Camera
+from events.models import Event
 from followups.models import Discipleship
 from people.models import Ministry, Person, SmallGroup
 
 from .forms import SystemSettingsForm
 from .models import SystemSettings
+
+
+MONTH_NAMES = (
+    "",
+    "Janeiro",
+    "Fevereiro",
+    "Março",
+    "Abril",
+    "Maio",
+    "Junho",
+    "Julho",
+    "Agosto",
+    "Setembro",
+    "Outubro",
+    "Novembro",
+    "Dezembro",
+)
+
+
+def _calendar_context(request) -> dict:
+    today = timezone.localdate()
+    try:
+        selected_month = datetime.strptime(request.GET.get("month", ""), "%Y-%m").date()
+    except ValueError:
+        selected_month = today.replace(day=1)
+
+    month_start = selected_month.replace(day=1)
+    if month_start.month == 12:
+        next_month = date(month_start.year + 1, 1, 1)
+    else:
+        next_month = date(month_start.year, month_start.month + 1, 1)
+    month_end = next_month - timedelta(days=1)
+
+    if month_start.month == 1:
+        previous_month = date(month_start.year - 1, 12, 1)
+    else:
+        previous_month = date(month_start.year, month_start.month - 1, 1)
+
+    events_by_date: dict[date, list[Event]] = {}
+    events = Event.objects.filter(
+        is_active=True,
+        starts_at__date__range=(month_start, month_end),
+    ).order_by("starts_at", "title")
+    for event in events:
+        event_date = timezone.localtime(event.starts_at).date()
+        events_by_date.setdefault(event_date, []).append(event)
+
+    weeks = [
+        [
+            {
+                "date": day,
+                "in_month": day.month == month_start.month,
+                "events": events_by_date.get(day, []),
+            }
+            for day in week
+        ]
+        for week in calendar.Calendar(firstweekday=6).monthdatescalendar(
+            month_start.year,
+            month_start.month,
+        )
+    ]
+
+    return {
+        "calendar_title": f"{MONTH_NAMES[month_start.month]} de {month_start.year}",
+        "calendar_weeks": weeks,
+        "calendar_today": today,
+        "calendar_previous_month": previous_month.strftime("%Y-%m"),
+        "calendar_next_month": next_month.strftime("%Y-%m"),
+    }
 
 
 def health(request):
@@ -48,6 +119,8 @@ def dashboard(request):
         context["ministries"] = Ministry.objects.all()
     if request.user.has_perm("people.view_smallgroup"):
         context["small_groups"] = SmallGroup.objects.all()
+    if request.user.has_perm("events.view_event"):
+        context.update(_calendar_context(request))
     return render(request, "core/dashboard.html", context)
 
 

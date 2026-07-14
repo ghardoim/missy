@@ -7,6 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Missy{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/calendar.css' %}">
   </head>
   <body>
     <header class="topbar">
@@ -43,6 +44,10 @@
 
           {% if perms.appearances.view_appearance %}
             <a href="{% url 'appearance_list' %}">Visitantes</a>
+          {% endif %}
+
+          {% if perms.events.view_event %}
+            <a href="{% url 'event_list' %}">Eventos</a>
           {% endif %}
 
           {% if perms.core.change_systemsettings %}

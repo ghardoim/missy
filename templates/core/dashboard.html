@@ -30,6 +30,71 @@
     </article>
   </div>
 
+  {% if perms.events.view_event %}
+    <section class="card calendar-card">
+      <div class="calendar-header">
+        <a
+          class="button secondary"
+          href="{% url 'dashboard' %}?month={{ calendar_previous_month }}"
+          aria-label="Mês anterior"
+        >
+          ←
+        </a>
+
+        <div>
+          <h2>{{ calendar_title }}</h2>
+          <a href="{% url 'event_list' %}">Ver todos os eventos</a>
+        </div>
+
+        <a
+          class="button secondary"
+          href="{% url 'dashboard' %}?month={{ calendar_next_month }}"
+          aria-label="Próximo mês"
+        >
+          →
+        </a>
+      </div>
+
+      <div class="calendar-scroll">
+        <table class="calendar-table">
+          <thead>
+            <tr>
+              <th>Dom</th>
+              <th>Seg</th>
+              <th>Ter</th>
+              <th>Qua</th>
+              <th>Qui</th>
+              <th>Sex</th>
+              <th>Sáb</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for week in calendar_weeks %}
+              <tr>
+                {% for day in week %}
+                  <td
+                    class="calendar-day{% if not day.in_month %} outside-month{% endif %}{% if day.date == calendar_today %} today{% endif %}"
+                  >
+                    <span class="calendar-day-number">{{ day.date.day }}</span>
+
+                    <div class="calendar-events">
+                      {% for event in day.events %}
+                        <a href="{% url 'event_detail' event.pk %}">
+                          <time>{{ event.starts_at|date:"H:i" }}</time>
+                          {{ event.title }}
+                        </a>
+                      {% endfor %}
+                    </div>
+                  </td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
   <div class="grid-two">
     <section class="card">
       <h2>Vistos recentemente</h2>

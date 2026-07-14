@@ -7,8 +7,8 @@ from django.dispatch import receiver
 def create_initial_groups(sender, **kwargs) -> None:
     groups = {
         "Administrators": Permission.objects.all(),
-        "Pastors": Permission.objects.filter(content_type__app_label__in=["people", "appearances", "followups", "cameras", "core"]),
-        "Leaders": Permission.objects.filter(content_type__app_label__in=["people", "appearances", "followups"]),
+        "Pastors": Permission.objects.filter(content_type__app_label__in=["people", "appearances", "followups", "cameras", "core", "events"]),
+        "Leaders": Permission.objects.filter(content_type__app_label__in=["people", "appearances", "followups", "events"]),
         "Volunteers": Permission.objects.filter(codename__startswith="view_"),
     }
     for name, permissions in groups.items():

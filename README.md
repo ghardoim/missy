@@ -6,7 +6,7 @@ Este repositório evolui diretamente do protótipo de webcam que existia em `mai
 
 ## Escopo e modelo de instalação
 
-Este MVP oferece autenticação, painel responsivo, cadastros de pessoas, ministérios, PGMs, discipulados, consentimento facial, múltiplas referências por pessoa, câmeras, captura contínua, aparições deduplicadas e configurações institucionais.
+Este MVP oferece autenticação, painel responsivo, cadastros de pessoas, ministérios, PGMs, discipulados, eventos com calendário mensal, consentimento facial, múltiplas referências por pessoa, câmeras, captura contínua, aparições deduplicadas e configurações institucionais.
 
 Cada deployment representa **uma única igreja**. O banco, Redis, arquivos de mídia e infraestrutura pertencem a essa instalação. Não há modelo `Church`, seleção de igreja ou isolamento multi-tenant. Os dados institucionais editáveis ficam no singleton `SystemSettings`, obtido no código por `SystemSettings.load()`. Segredos e parâmetros técnicos continuam no `.env`.
 
@@ -18,7 +18,7 @@ Cada deployment representa **uma única igreja**. O banco, Redis, arquivos de m�
 - `redis`: guarda somente o frame mais recente e seus metadados por câmera. O próximo upload sobrescreve o anterior e as chaves expiram.
 - volume `media_data`: guarda fotos faciais e o logo. Frames contínuos nunca viram arquivos permanentes.
 
-As apps são `accounts`, `core`, `people`, `cameras`, `appearances`, `followups` e `recognition`. O usuário customizado deriva de `AbstractUser`; autorização usa Groups e Permissions nativos. Após as migrations são criados/atualizados os grupos `Administrators`, `Pastors`, `Leaders` e `Volunteers`.
+As apps são `accounts`, `core`, `people`, `cameras`, `appearances`, `followups`, `events` e `recognition`. O usuário customizado deriva de `AbstractUser`; autorização usa Groups e Permissions nativos. Após as migrations são criados/atualizados os grupos `Administrators`, `Pastors`, `Leaders` e `Volunteers`.
 
 O serviço de reconhecimento detecta todos os rostos do frame, calcula encodings e seleciona a referência de menor `face_distance`. A tolerância vem de `SystemSettings`. Um rosto sem correspondência cria um visitante `Visitante-<id>`, uma referência extraída do frame e uma primeira aparição; essa referência evita duplicar o mesmo visitante nos frames seguintes. Aparições repetidas da mesma pessoa/câmera dentro da janela configurada são consolidadas.
 
@@ -71,11 +71,12 @@ docker compose exec recognition-worker python manage.py recognition_worker --onc
 3. Em **Ministérios**, organize apenas membros e selecione um ou mais membros ativos como líderes.
 4. Em **PGMs**, organize membros e visitantes; a liderança também exige um ou mais membros ativos.
 5. Em **Discipulados**, vincule um membro ou visitante a outro membro ativo que será seu discipulador.
-6. No detalhe da pessoa, envie uma foto JPEG/PNG com exatamente um rosto. Zero ou múltiplos rostos são rejeitados com mensagem clara.
-7. Em **Câmeras**, crie o dispositivo e ajuste o intervalo (padrão: 1 segundo). Use **Abrir captura** no dispositivo conectado à webcam.
-8. Autorize a câmera no navegador. A tela reduz e comprime JPEGs e nunca acumula uploads: se houver envio em curso, o próximo intervalo é ignorado.
-9. O endpoint valida token, estado, tipo, tamanho e conteúdo; atualiza o status e sobrescreve o frame no Redis. Ele não reconhece rostos nem cria aparições.
-10. O worker retira atomicamente o frame mais recente, ignora frames antigos, reconhece e registra somente aparições fora da janela de deduplicação.
+6. Em **Eventos**, cadastre as atividades que serão exibidas na agenda e no calendário mensal do painel.
+7. No detalhe da pessoa, envie uma foto JPEG/PNG com exatamente um rosto. Zero ou múltiplos rostos são rejeitados com mensagem clara.
+8. Em **Câmeras**, crie o dispositivo e ajuste o intervalo (padrão: 1 segundo). Use **Abrir captura** no dispositivo conectado à webcam.
+9. Autorize a câmera no navegador. A tela reduz e comprime JPEGs e nunca acumula uploads: se houver envio em curso, o próximo intervalo é ignorado.
+10. O endpoint valida token, estado, tipo, tamanho e conteúdo; atualiza o status e sobrescreve o frame no Redis. Ele não reconhece rostos nem cria aparições.
+11. O worker retira atomicamente o frame mais recente, ignora frames antigos, reconhece e registra somente aparições fora da janela de deduplicação.
 
 O token concede apenas acesso à página de captura, ao upload e ao resultado visual mais recente daquela câmera. Ele não autentica no painel e pode ser revogado em **Revogar token**. A tela desenha a localização dos rostos e mostra o nome reconhecido ou “Visitante”, mas não recebe cadastro, contato ou histórico das pessoas.
 
@@ -113,6 +114,7 @@ Backups, retenção, política de acesso, HTTPS, proteção do volume e processo
 ## Limitações conhecidas do MVP
 
 - não há automações de ausência/discipulado, notificações, Celery, WebSocket ou snapshots de aparições;
+- eventos não possuem recorrência e aparecem no calendário pelo dia de início;
 - a lista de encodings é carregada do banco em cada frame; o serviço está isolado para permitir cache posterior;
 - há um único worker esperado por instalação; o consumo Redis é atômico e a deduplicação reduz concorrência, mas não é uma fila durável;
 - listas usam limites simples, sem paginação completa;
