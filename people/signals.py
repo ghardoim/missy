@@ -43,5 +43,5 @@ def validate_small_group_leaders(sender, instance, action, reverse, pk_set, **kw
             instance=instance,
             reverse=reverse,
             pk_set=pk_set,
-            message="Líderes de pequenos grupos devem ser membros.",
+            message="Líderes de PGMs devem ser membros.",
         )

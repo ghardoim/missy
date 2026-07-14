@@ -128,7 +128,7 @@
     {% if perms.people.view_smallgroup %}
       <section class="card">
         <div class="section-header">
-          <h2>Pequenos grupos</h2>
+          <h2>PGMs</h2>
           <a href="{% url 'small_group_list' %}">Ver todos</a>
         </div>
 
@@ -143,7 +143,7 @@
               </span>
             </li>
           {% empty %}
-            <li>Nenhum pequeno grupo cadastrado.</li>
+            <li>Nenhum PGM cadastrado.</li>
           {% endfor %}
         </ul>
       </section>

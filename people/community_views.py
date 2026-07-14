@@ -105,8 +105,8 @@ class SmallGroupListView(PermissionRequiredMixin, CommunityContextMixin, ListVie
     model = SmallGroup
     template_name = "people/community_list.html"
     context_object_name = "communities"
-    title = "Pequenos grupos"
-    singular = "pequeno grupo"
+    title = "PGMs"
+    singular = "PGM"
     list_url_name = "small_group_list"
     create_url_name = "small_group_create"
     detail_url_name = "small_group_detail"
@@ -124,8 +124,8 @@ class SmallGroupDetailView(PermissionRequiredMixin, CommunityContextMixin, Detai
     model = SmallGroup
     template_name = "people/community_detail.html"
     context_object_name = "community"
-    title = "Pequeno grupo"
-    singular = "pequeno grupo"
+    title = "PGM"
+    singular = "PGM"
     list_url_name = "small_group_list"
     update_url_name = "small_group_update"
     participant_relation = "participants"
@@ -141,8 +141,8 @@ class SmallGroupCreateView(PermissionRequiredMixin, CommunityContextMixin, Commu
     model = SmallGroup
     form_class = SmallGroupForm
     template_name = "people/community_form.html"
-    title = "Novo pequeno grupo"
-    singular = "pequeno grupo"
+    title = "Novo PGM"
+    singular = "PGM"
     list_url_name = "small_group_list"
 
 
@@ -151,6 +151,6 @@ class SmallGroupUpdateView(PermissionRequiredMixin, CommunityContextMixin, Commu
     model = SmallGroup
     form_class = SmallGroupForm
     template_name = "people/community_form.html"
-    title = "Editar pequeno grupo"
-    singular = "pequeno grupo"
+    title = "Editar PGM"
+    singular = "PGM"
     list_url_name = "small_group_list"

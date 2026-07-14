@@ -6,7 +6,7 @@ Este repositório evolui diretamente do protótipo de webcam que existia em `mai
 
 ## Escopo e modelo de instalação
 
-Este MVP oferece autenticação, painel responsivo, cadastros de pessoas, ministérios, pequenos grupos, discipulados, consentimento facial, múltiplas referências por pessoa, câmeras, captura contínua, aparições deduplicadas e configurações institucionais.
+Este MVP oferece autenticação, painel responsivo, cadastros de pessoas, ministérios, PGMs, discipulados, consentimento facial, múltiplas referências por pessoa, câmeras, captura contínua, aparições deduplicadas e configurações institucionais.
 
 Cada deployment representa **uma única igreja**. O banco, Redis, arquivos de mídia e infraestrutura pertencem a essa instalação. Não há modelo `Church`, seleção de igreja ou isolamento multi-tenant. Os dados institucionais editáveis ficam no singleton `SystemSettings`, obtido no código por `SystemSettings.load()`. Segredos e parâmetros técnicos continuam no `.env`.
 
@@ -69,7 +69,7 @@ docker compose exec recognition-worker python manage.py recognition_worker --onc
 1. Entre com o superusuário e abra **Configurações** para informar os dados da igreja.
 2. Em **Pessoas**, cadastre um membro ou visitante. Membros recebem consentimento automaticamente; visitantes permanecem sem consentimento.
 3. Em **Ministérios**, organize apenas membros e selecione um ou mais membros ativos como líderes.
-4. Em **Pequenos grupos**, organize membros e visitantes; a liderança também exige um ou mais membros ativos.
+4. Em **PGMs**, organize membros e visitantes; a liderança também exige um ou mais membros ativos.
 5. Em **Discipulados**, vincule um membro ou visitante a outro membro ativo que será seu discipulador.
 6. No detalhe da pessoa, envie uma foto JPEG/PNG com exatamente um rosto. Zero ou múltiplos rostos são rejeitados com mensagem clara.
 7. Em **Câmeras**, crie o dispositivo e ajuste o intervalo (padrão: 1 segundo). Use **Abrir captura** no dispositivo conectado à webcam.

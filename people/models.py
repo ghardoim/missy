@@ -126,8 +126,8 @@ class SmallGroup(models.Model):
 
     class Meta:
         ordering = ["name"]
-        verbose_name = "pequeno grupo"
-        verbose_name_plural = "pequenos grupos"
+        verbose_name = "PGM"
+        verbose_name_plural = "PGMs"
 
     def __str__(self) -> str:
         return self.name
