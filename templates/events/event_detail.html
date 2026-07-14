@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{{ event.title }}</h1>
+      <p>{% if event.is_active %}Ativo{% else %}Inativo{% endif %}</p>
+    </div>
+
+    <div class="actions">
+      <a class="button secondary" href="{% url 'event_list' %}">Voltar</a>
+
+      {% if perms.events.change_event %}
+        <a class="button" href="{% url 'event_update' event.pk %}">Editar</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <dl class="details">
+      <dt>Início</dt>
+      <dd>{{ event.starts_at|date:"d/m/Y H:i" }}</dd>
+
+      <dt>Término</dt>
+      <dd>{{ event.ends_at|date:"d/m/Y H:i"|default:"—" }}</dd>
+
+      <dt>Local</dt>
+      <dd>{{ event.location|default:"—" }}</dd>
+
+      <dt>Descrição</dt>
+      <dd>{{ event.description|linebreaksbr|default:"—" }}</dd>
+    </dl>
+  </section>
+{% endblock %}

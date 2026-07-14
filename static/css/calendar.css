@@ -1,0 +1,87 @@
+.calendar-card {
+  margin-bottom: 16px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+
+.calendar-header h2 {
+  margin-bottom: 2px;
+  text-transform: capitalize;
+}
+
+.calendar-scroll {
+  overflow-x: auto;
+}
+
+.calendar-table {
+  min-width: 760px;
+  table-layout: fixed;
+}
+
+.calendar-table th {
+  text-align: center;
+}
+
+.calendar-table td {
+  width: 14.285%;
+  height: 118px;
+  border: 1px solid var(--line);
+  padding: 8px;
+}
+
+.calendar-day.outside-month {
+  background: var(--paper);
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+.calendar-day-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 5px;
+  border-radius: 50%;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.calendar-day.today .calendar-day-number {
+  background: var(--brand);
+  color: white;
+}
+
+.calendar-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.calendar-events a {
+  display: block;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #e2ebe5;
+  padding: 4px 6px;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+}
+
+.calendar-events time {
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .calendar-header .button {
+    padding: 8px 12px;
+  }
+}

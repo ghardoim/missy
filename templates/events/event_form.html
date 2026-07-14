@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <h1>{% if event %}Editar evento{% else %}Cadastrar evento{% endif %}</h1>
+      <p>Informe a data, o horário e os detalhes da atividade.</p>
+    </div>
+  </div>
+
+  <section class="card form-card">
+    <form method="post" class="stack">
+      {% csrf_token %}
+      {{ form.as_div }}
+
+      <div class="actions">
+        <button class="button">Salvar</button>
+        <a class="button secondary" href="{% url 'event_list' %}">Cancelar</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
