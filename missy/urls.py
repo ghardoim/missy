@@ -16,7 +16,7 @@ urlpatterns = [
     path("people/", include("people.urls")),
     path("cameras/", include("cameras.urls")),
     path("appearances/", include("appearances.urls")),
-    path("followups/", include("followups.urls")),
+    path("discipleships/", include("followups.urls")),
 ]
 
 if settings.DEBUG:

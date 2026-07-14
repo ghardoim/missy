@@ -30,7 +30,8 @@ def person_detail(request, pk):
     return render(request, "people/person_detail.html", {
         "person": person,
         "appearances": person.appearances.select_related("camera")[:50],
-        "followups": person.followups.select_related("assigned_to"),
+        "discipleships": person.discipleships.select_related("discipler"),
+        "led_discipleships": person.assigned_discipleships.select_related("person"),
         "face_form": FaceReferenceUploadForm(),
     })
 

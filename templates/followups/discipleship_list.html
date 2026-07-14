@@ -3,12 +3,14 @@
 {% block content %}
   <div class="page-header">
     <div>
-      <h1>Acompanhamentos</h1>
-      <p>Agenda pastoral inicial, sem automações.</p>
+      <h1>Discipulados</h1>
+      <p>Membros e visitantes discipulados por membros da igreja.</p>
     </div>
 
-    {% if perms.followups.add_followup %}
-      <a class="button" href="{% url 'followup_create' %}">Novo acompanhamento</a>
+    {% if perms.followups.add_discipleship %}
+      <a class="button" href="{% url 'discipleship_create' %}">
+        Novo discipulado
+      </a>
     {% endif %}
   </div>
 
@@ -32,33 +34,35 @@
     <table>
       <thead>
         <tr>
-          <th>Pessoa</th>
+          <th>Pessoa discipulada</th>
           <th>Motivo</th>
           <th>Status</th>
-          <th>Responsável</th>
+          <th>Discipulador</th>
           <th>Prazo</th>
         </tr>
       </thead>
       <tbody>
-        {% for item in followups %}
+        {% for item in discipleships %}
           <tr>
             <td>
               <a href="{% url 'person_detail' item.person_id %}">{{ item.person }}</a>
             </td>
             <td>
-              {% if perms.followups.change_followup %}
-                <a href="{% url 'followup_update' item.pk %}">{{ item.reason }}</a>
+              {% if perms.followups.change_discipleship %}
+                <a href="{% url 'discipleship_update' item.pk %}">{{ item.reason }}</a>
               {% else %}
                 {{ item.reason }}
               {% endif %}
             </td>
             <td>{{ item.get_status_display }}</td>
-            <td>{{ item.assigned_to|default:"—" }}</td>
+            <td>
+              <a href="{% url 'person_detail' item.discipler_id %}">{{ item.discipler }}</a>
+            </td>
             <td>{{ item.due_at|date:"d/m/Y H:i"|default:"—" }}</td>
           </tr>
         {% empty %}
           <tr>
-            <td colspan="5">Nenhum acompanhamento.</td>
+            <td colspan="5">Nenhum discipulado.</td>
           </tr>
         {% endfor %}
       </tbody>

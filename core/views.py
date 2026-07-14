@@ -12,7 +12,7 @@ from django.conf import settings as django_settings
 import redis
 
 from cameras.models import Camera
-from followups.models import FollowUp
+from followups.models import Discipleship
 from people.models import Ministry, Person, SmallGroup
 
 from .forms import SystemSettingsForm
@@ -39,7 +39,9 @@ def dashboard(request):
         "visitor_count": people.filter(person_type=Person.Type.VISITOR).count(),
         "recent_people": people.filter(last_seen_at__isnull=False).order_by("-last_seen_at")[:8],
         "absent_people": people.filter(Q(last_seen_at__lt=cutoff) | Q(last_seen_at__isnull=True)).order_by("last_seen_at", "name")[:8],
-        "pending_followups": FollowUp.objects.exclude(status__in=[FollowUp.Status.COMPLETED, FollowUp.Status.CANCELLED]).select_related("person", "assigned_to")[:8],
+        "pending_discipleships": Discipleship.objects.exclude(
+            status__in=[Discipleship.Status.COMPLETED, Discipleship.Status.CANCELLED],
+        ).select_related("person", "discipler")[:8],
         "cameras": Camera.objects.all(),
     }
     if request.user.has_perm("people.view_ministry"):

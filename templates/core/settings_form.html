@@ -6,6 +6,12 @@
       <h1>Configurações da igreja</h1>
       <p>Registro único desta instalação.</p>
     </div>
+
+    {% if perms.cameras.view_camera %}
+      <a class="button secondary" href="{% url 'camera_list' %}">
+        Gerenciar câmeras
+      </a>
+    {% endif %}
   </div>
 
   <section class="card form-card">

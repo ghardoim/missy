@@ -37,16 +37,12 @@
             <a href="{% url 'small_group_list' %}">Pequenos grupos</a>
           {% endif %}
 
-          {% if perms.cameras.view_camera %}
-            <a href="{% url 'camera_list' %}">Câmeras</a>
+          {% if perms.followups.view_discipleship %}
+            <a href="{% url 'discipleship_list' %}">Discipulados</a>
           {% endif %}
 
           {% if perms.appearances.view_appearance %}
-            <a href="{% url 'appearance_list' %}">Aparições</a>
-          {% endif %}
-
-          {% if perms.followups.view_followup %}
-            <a href="{% url 'followup_list' %}">Acompanhamentos</a>
+            <a href="{% url 'appearance_list' %}">Visitantes</a>
           {% endif %}
 
           {% if perms.core.change_systemsettings %}

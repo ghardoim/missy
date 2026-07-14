@@ -2,39 +2,46 @@ from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import FollowUpForm
-from .models import FollowUp
+from .forms import DiscipleshipForm
+from .models import Discipleship
 
 
-@permission_required("followups.view_followup", raise_exception=True)
-def followup_list(request):
+@permission_required("followups.view_discipleship", raise_exception=True)
+def discipleship_list(request):
     status = request.GET.get("status", "")
-    followups = FollowUp.objects.select_related("person", "assigned_to")
-    if status in FollowUp.Status.values:
-        followups = followups.filter(status=status)
-    return render(request, "followups/followup_list.html", {"followups": followups, "statuses": FollowUp.Status.choices, "selected_status": status})
+    discipleships = Discipleship.objects.select_related("person", "discipler")
+    if status in Discipleship.Status.values:
+        discipleships = discipleships.filter(status=status)
+    return render(request, "followups/discipleship_list.html", {
+        "discipleships": discipleships,
+        "statuses": Discipleship.Status.choices,
+        "selected_status": status,
+    })
 
 
-def _followup_form(request, instance=None):
-    form = FollowUpForm(request.POST or None, instance=instance)
+def _discipleship_form(request, instance=None):
+    form = DiscipleshipForm(request.POST or None, instance=instance)
     if request.method == "POST" and form.is_valid():
-        followup = form.save()
-        messages.success(request, "Acompanhamento salvo.")
-        return redirect("person_detail", pk=followup.person_id)
-    return render(request, "followups/followup_form.html", {"form": form, "followup": instance})
+        discipleship = form.save()
+        messages.success(request, "Discipulado salvo.")
+        return redirect("person_detail", pk=discipleship.person_id)
+    return render(request, "followups/discipleship_form.html", {
+        "form": form,
+        "discipleship": instance,
+    })
 
 
-@permission_required("followups.add_followup", raise_exception=True)
-def followup_create(request):
+@permission_required("followups.add_discipleship", raise_exception=True)
+def discipleship_create(request):
     initial = {"person": request.GET.get("person")}
-    form = FollowUpForm(request.POST or None, initial=initial)
+    form = DiscipleshipForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
-        followup = form.save()
-        messages.success(request, "Acompanhamento criado.")
-        return redirect("person_detail", pk=followup.person_id)
-    return render(request, "followups/followup_form.html", {"form": form})
+        discipleship = form.save()
+        messages.success(request, "Discipulado criado.")
+        return redirect("person_detail", pk=discipleship.person_id)
+    return render(request, "followups/discipleship_form.html", {"form": form})
 
 
-@permission_required("followups.change_followup", raise_exception=True)
-def followup_update(request, pk):
-    return _followup_form(request, get_object_or_404(FollowUp, pk=pk))
+@permission_required("followups.change_discipleship", raise_exception=True)
+def discipleship_update(request, pk):
+    return _discipleship_form(request, get_object_or_404(Discipleship, pk=pk))

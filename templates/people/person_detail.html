@@ -95,22 +95,37 @@
 
     <section class="card">
       <div class="section-header">
-        <h2>Acompanhamentos</h2>
-        {% if perms.followups.add_followup %}
-          <a href="{% url 'followup_create' %}?person={{ person.pk }}">Novo</a>
+        <h2>Discipulado</h2>
+        {% if perms.followups.add_discipleship %}
+          <a href="{% url 'discipleship_create' %}?person={{ person.pk }}">Novo</a>
         {% endif %}
       </div>
 
+      <h3>Como pessoa discipulada</h3>
       <ul class="clean-list">
-        {% for item in followups %}
+        {% for item in discipleships %}
           <li>
-            <a href="{% url 'followup_update' item.pk %}">{{ item.reason }}</a>
-            <span>{{ item.get_status_display }}</span>
+            <a href="{% url 'discipleship_update' item.pk %}">{{ item.reason }}</a>
+            <span>{{ item.discipler }}</span>
           </li>
         {% empty %}
-          <li>Nenhum acompanhamento.</li>
+          <li>Nenhum discipulado.</li>
         {% endfor %}
       </ul>
+
+      {% if person.person_type == "MEMBER" %}
+        <h3>Como discipulador</h3>
+        <ul class="clean-list">
+          {% for item in led_discipleships %}
+            <li>
+              <a href="{% url 'person_detail' item.person_id %}">{{ item.person }}</a>
+              <span>{{ item.get_status_display }}</span>
+            </li>
+          {% empty %}
+            <li>Nenhuma pessoa discipulada.</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
     </section>
 
     <section class="card">

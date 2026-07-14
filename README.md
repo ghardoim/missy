@@ -6,7 +6,7 @@ Este repositório evolui diretamente do protótipo de webcam que existia em `mai
 
 ## Escopo e modelo de instalação
 
-Este MVP oferece autenticação, painel responsivo, cadastros de pessoas, ministérios, pequenos grupos, consentimento facial, múltiplas referências por pessoa, câmeras, captura contínua, aparições deduplicadas, acompanhamentos e configurações institucionais.
+Este MVP oferece autenticação, painel responsivo, cadastros de pessoas, ministérios, pequenos grupos, discipulados, consentimento facial, múltiplas referências por pessoa, câmeras, captura contínua, aparições deduplicadas e configurações institucionais.
 
 Cada deployment representa **uma única igreja**. O banco, Redis, arquivos de mídia e infraestrutura pertencem a essa instalação. Não há modelo `Church`, seleção de igreja ou isolamento multi-tenant. Os dados institucionais editáveis ficam no singleton `SystemSettings`, obtido no código por `SystemSettings.load()`. Segredos e parâmetros técnicos continuam no `.env`.
 
@@ -14,7 +14,7 @@ Cada deployment representa **uma única igreja**. O banco, Redis, arquivos de m�
 
 - `web`: Django, Templates, autenticação, painel, cadastros e endpoint HTTP de frames, servido por Uvicorn/ASGI.
 - `recognition-worker`: mesma imagem e mesmo código do `web`; executa `python manage.py recognition_worker`, sem atender HTTP.
-- `postgres`: persistência dos cadastros, referências (encodings), aparições e acompanhamentos.
+- `postgres`: persistência dos cadastros, referências (encodings), aparições e discipulados.
 - `redis`: guarda somente o frame mais recente e seus metadados por câmera. O próximo upload sobrescreve o anterior e as chaves expiram.
 - volume `media_data`: guarda fotos faciais e o logo. Frames contínuos nunca viram arquivos permanentes.
 
@@ -38,6 +38,8 @@ docker compose up --build -d
 docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
 ```
+
+Ao criar um superusuário, o Missy cria automaticamente seu cadastro como membro, vincula a conta a essa pessoa e inclui o usuário no grupo `Leaders`. O nome completo é usado quando informado; caso contrário, o nome de usuário identifica inicialmente o membro.
 
 As migrations **não são executadas automaticamente**, evitando corrida entre `web` e `recognition-worker`. Antes da primeira migration o worker pode registrar que o banco ainda não possui as tabelas e continuará tentando. Depois, acesse <http://localhost:8000/>. O Django Admin fica em <http://localhost:8000/admin/>.
 
@@ -68,11 +70,12 @@ docker compose exec recognition-worker python manage.py recognition_worker --onc
 2. Em **Pessoas**, cadastre um membro ou visitante. Membros recebem consentimento automaticamente; visitantes permanecem sem consentimento.
 3. Em **Ministérios**, organize apenas membros e selecione um ou mais membros ativos como líderes.
 4. Em **Pequenos grupos**, organize membros e visitantes; a liderança também exige um ou mais membros ativos.
-5. No detalhe da pessoa, envie uma foto JPEG/PNG com exatamente um rosto. Zero ou múltiplos rostos são rejeitados com mensagem clara.
-6. Em **Câmeras**, crie o dispositivo e ajuste o intervalo (padrão: 1 segundo). Use **Abrir captura** no dispositivo conectado à webcam.
-7. Autorize a câmera no navegador. A tela reduz e comprime JPEGs e nunca acumula uploads: se houver envio em curso, o próximo intervalo é ignorado.
-8. O endpoint valida token, estado, tipo, tamanho e conteúdo; atualiza o status e sobrescreve o frame no Redis. Ele não reconhece rostos nem cria aparições.
-9. O worker retira atomicamente o frame mais recente, ignora frames antigos, reconhece e registra somente aparições fora da janela de deduplicação.
+5. Em **Discipulados**, vincule um membro ou visitante a outro membro ativo que será seu discipulador.
+6. No detalhe da pessoa, envie uma foto JPEG/PNG com exatamente um rosto. Zero ou múltiplos rostos são rejeitados com mensagem clara.
+7. Em **Câmeras**, crie o dispositivo e ajuste o intervalo (padrão: 1 segundo). Use **Abrir captura** no dispositivo conectado à webcam.
+8. Autorize a câmera no navegador. A tela reduz e comprime JPEGs e nunca acumula uploads: se houver envio em curso, o próximo intervalo é ignorado.
+9. O endpoint valida token, estado, tipo, tamanho e conteúdo; atualiza o status e sobrescreve o frame no Redis. Ele não reconhece rostos nem cria aparições.
+10. O worker retira atomicamente o frame mais recente, ignora frames antigos, reconhece e registra somente aparições fora da janela de deduplicação.
 
 O token concede apenas acesso à página de captura, ao upload e ao resultado visual mais recente daquela câmera. Ele não autentica no painel e pode ser revogado em **Revogar token**. A tela desenha a localização dos rostos e mostra o nome reconhecido ou “Visitante”, mas não recebe cadastro, contato ou histórico das pessoas.
 
@@ -109,7 +112,7 @@ Backups, retenção, política de acesso, HTTPS, proteção do volume e processo
 
 ## Limitações conhecidas do MVP
 
-- não há automações de ausência/follow-up, notificações, Celery, WebSocket ou snapshots de aparições;
+- não há automações de ausência/discipulado, notificações, Celery, WebSocket ou snapshots de aparições;
 - a lista de encodings é carregada do banco em cada frame; o serviço está isolado para permitir cache posterior;
 - há um único worker esperado por instalação; o consumo Redis é atômico e a deduplicação reduz concorrência, mas não é uma fila durável;
 - listas usam limites simples, sem paginação completa;

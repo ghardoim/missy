@@ -20,8 +20,8 @@
     </article>
 
     <article class="card stat">
-      <strong>{{ pending_followups|length }}</strong>
-      <span>Acompanhamentos exibidos</span>
+      <strong>{{ pending_discipleships|length }}</strong>
+      <span>Discipulados pendentes</span>
     </article>
 
     <article class="card stat">
@@ -66,17 +66,17 @@
     </section>
 
     <section class="card">
-      <h2>Acompanhamentos pendentes</h2>
+      <h2>Discipulados pendentes</h2>
       <ul class="clean-list">
-        {% for item in pending_followups %}
+        {% for item in pending_discipleships %}
           <li>
-            <a href="{% url 'followup_update' item.pk %}">
+            <a href="{% url 'discipleship_update' item.pk %}">
               {{ item.person }} — {{ item.reason }}
             </a>
             <span>{{ item.get_status_display }}</span>
           </li>
         {% empty %}
-          <li>Nenhum acompanhamento pendente.</li>
+          <li>Nenhum discipulado pendente.</li>
         {% endfor %}
       </ul>
     </section>
