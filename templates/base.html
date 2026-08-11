@@ -8,6 +8,9 @@
     <title>{% block title %}Missy{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/app.css' %}">
     <link rel="stylesheet" href="{% static 'css/calendar.css' %}">
+    <link rel="stylesheet" href="{% static 'acv/acv.css' %}">
+    <link rel="manifest" href="{% static 'acv/manifest.webmanifest' %}">
+    <meta name="theme-color" content="#16243a">
   </head>
   <body>
     <header class="topbar">
@@ -54,6 +57,12 @@
             <a href="{% url 'settings_edit' %}">Configurações</a>
           {% endif %}
 
+          <a href="{% url 'acv_dashboard' %}">ACV</a>
+
+          {% if user.acv_notifications.exists %}
+            <a href="{% url 'notification_list' %}">Notificações</a>
+          {% endif %}
+
           {% if user.is_staff %}
             <a href="{% url 'admin:index' %}">Admin</a>
           {% endif %}
@@ -73,5 +82,6 @@
 
       {% block content %}{% endblock %}
     </main>
+    <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("{% static 'acv/sw.js' %}");}</script>
   </body>
 </html>

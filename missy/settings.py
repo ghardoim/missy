@@ -34,6 +34,11 @@ INSTALLED_APPS = [
     "followups",
     "events",
     "recognition",
+    "classrooms",
+    "learning",
+    "orion",
+    "rewards",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -94,6 +99,9 @@ FRAME_TTL_SECONDS = int(os.getenv("FRAME_TTL_SECONDS", "120"))
 FRAME_MAX_AGE_SECONDS = int(os.getenv("FRAME_MAX_AGE_SECONDS", "30"))
 MAX_FRAME_UPLOAD_BYTES = int(os.getenv("MAX_FRAME_UPLOAD_BYTES", str(2 * 1024 * 1024)))
 MAX_FACE_REFERENCE_BYTES = int(os.getenv("MAX_FACE_REFERENCE_BYTES", str(5 * 1024 * 1024)))
+ACV_MAX_ASSET_BYTES = int(os.getenv("ACV_MAX_ASSET_BYTES", str(25 * 1024 * 1024)))
+ACV_ORION_ERROR_THRESHOLD = int(os.getenv("ACV_ORION_ERROR_THRESHOLD", "2"))
+ACV_ORION_COMPETENCY_THRESHOLD = float(os.getenv("ACV_ORION_COMPETENCY_THRESHOLD", "60"))
 RECOGNITION_WORKER_SLEEP_SECONDS = float(os.getenv("RECOGNITION_WORKER_SLEEP_SECONDS", "1"))
 
 REST_FRAMEWORK = {

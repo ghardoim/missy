@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}ACV · Missy{% endblock %}
+{% block content %}
+<div class="page-header"><div><span class="eyebrow">AGÊNCIA CÓDIGO DA VERDADE</span><h1>Central de operações</h1><p>Conteúdo educacional, turmas e missões desta igreja.</p></div></div>
+{% if perms.learning.view_learningcase %}
+<div class="stats"><article class="card stat"><strong>{{ case_count }}</strong><span>Casos</span></article><article class="card stat"><strong>{{ published_count }}</strong><span>Versões publicadas</span></article><article class="card stat"><strong>{{ classroom_count }}</strong><span>Turmas ativas</span></article><article class="card stat"><strong>{{ student_count }}</strong><span>Agentes</span></article></div>
+<div class="grid-two"><section class="card"><h2>Conteúdo</h2><div class="actions"><a class="button" href="{% url 'case_list' %}">Gerenciar Casos</a><a class="button secondary" href="{% url 'asset_list' %}">Assets</a><a class="button secondary" href="{% url 'reward_list' %}">Recompensas</a></div></section><section class="card"><h2>Operação</h2><div class="actions"><a class="button" href="{% url 'classroom_list' %}">Turmas</a><a class="button secondary" href="{% url 'student_list' %}">Alunos e vínculos</a><a class="button secondary" href="{% url 'release_list' %}">Liberações</a>{% if perms.learning.view_acv_audit %}<a class="button secondary" href="{% url 'acv_audit_list' %}">Auditoria</a>{% endif %}</div></section></div>
+{% endif %}
+{% if student %}<section class="card mission-card"><h2>Área do agente</h2><p>Acesse Casos disponíveis, recomendações e seu dossiê.</p><a class="button" href="{% url 'student_dashboard' %}">Entrar na agência</a></section>{% endif %}
+{% if guardian_count %}<section class="card"><h2>Painel familiar</h2><a class="button" href="{% url 'family_dashboard' %}">Acompanhar alunos</a></section>{% endif %}
+{% if leader_classrooms %}<section class="card"><h2>Turmas que você lidera</h2><ul class="clean-list">{% for classroom in leader_classrooms %}<li><a href="{% url 'classroom_detail' classroom.pk %}">{{ classroom.name }}</a><span>{{ classroom.enrollments.count }} alunos</span></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

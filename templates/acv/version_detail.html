@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header">
+  <div><span class="eyebrow">{{ version.learning_case.code }}</span><h1>{{ version.learning_case.title }} · v{{ version.version_number }}</h1><p>{{ version.get_status_display }}{% if version.published_at %} · {{ version.published_at|date:"d/m/Y H:i" }}{% endif %}</p></div>
+  <div class="actions">
+    {% if version.is_editable and perms.learning.change_caseversion %}<a class="button secondary" href="{% url 'version_update' version.pk %}">Critérios</a>{% endif %}
+    <a class="button secondary" href="{% url 'version_preview' version.pk %}">Preview</a><a class="button secondary" href="{% url 'version_rewards' version.pk %}">Recompensas</a>
+    {% if perms.learning.add_caseversion %}<form method="post" action="{% url 'version_clone' version.pk %}">{% csrf_token %}<button class="button secondary">Criar nova versão</button></form>{% endif %}
+    {% if version.is_editable and perms.learning.publish_caseversion %}<form method="post" action="{% url 'version_publish' version.pk %}">{% csrf_token %}<button class="button">Publicar</button></form>{% endif %}
+  </div>
+</div>
+{% if validation_errors %}<section class="message error"><strong>Validação pendente:</strong><ul>{% for error in validation_errors %}<li>{{ error }}</li>{% endfor %}</ul></section>{% endif %}
+<div class="stack">{% for stage in version.stages.all %}<section class="card">
+  <div class="section-header"><div><span class="eyebrow">ETAPA {{ stage.display_order }}</span><h2>{{ stage.title }}</h2></div>{% if version.is_editable %}<div class="actions"><form method="post" action="{% url 'acv_move_item' 'stage' stage.pk 'up' %}">{% csrf_token %}<button class="link-button">↑</button></form><form method="post" action="{% url 'acv_move_item' 'stage' stage.pk 'down' %}">{% csrf_token %}<button class="link-button">↓</button></form><a href="{% url 'stage_update' stage.pk %}">Editar etapa</a></div>{% endif %}</div>
+  <ol class="activity-list">{% for activity in stage.activities.all %}<li><div><strong>{{ activity.title }}</strong><span class="block">{{ activity.get_activity_type_display }} · {% if activity.is_required %}Obrigatória{% else %}Opcional{% endif %}</span></div>{% if version.is_editable %}<div class="actions"><form method="post" action="{% url 'acv_move_item' 'activity' activity.pk 'up' %}">{% csrf_token %}<button class="link-button">↑</button></form><form method="post" action="{% url 'acv_move_item' 'activity' activity.pk 'down' %}">{% csrf_token %}<button class="link-button">↓</button></form><a href="{% url 'activity_update' activity.pk %}">Editar</a></div>{% endif %}</li>{% empty %}<li>Nenhuma atividade.</li>{% endfor %}</ol>
+  {% if version.is_editable %}<a class="button secondary" href="{% url 'activity_create' stage.pk %}">Adicionar atividade</a>{% endif %}
+</section>{% empty %}<section class="card empty-state">Nenhuma etapa criada.</section>{% endfor %}</div>
+{% if version.is_editable %}<p><a class="button" href="{% url 'stage_create' version.pk %}">Adicionar etapa</a></p>{% endif %}
+{% endblock %}

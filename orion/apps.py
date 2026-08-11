@@ -1,0 +1,8 @@
+from django.apps import AppConfig
+
+
+class OrionConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "orion"
+    verbose_name = "ACV — ORION"
+

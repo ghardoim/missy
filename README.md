@@ -122,6 +122,12 @@ Backups, retenção, política de acesso, HTTPS, proteção do volume e processo
 - o acesso remoto à webcam exige HTTPS configurado fora do Compose de desenvolvimento;
 - a revogação remove as referências atuais, mas políticas de backup/expurgo precisam ser definidas pela organização.
 
+## Agência Código da Verdade (ACV)
+
+O ACV é um módulo educacional integrado ao mesmo monólito, banco, autenticação, cadastro de pessoas e storage do Missy. Ele acrescenta CMS de Casos versionados, turmas e matrículas, acesso simplificado de alunos, vínculos familiares, liberação de conteúdo, execução segura no backend, recomendações determinísticas ORION, recompensas, notificações internas, dossiê e API em `/api/acv/v1/`.
+
+Depois de migrar, acesse `/acv/`. A instalação inicia deliberadamente com zero Casos e zero recompensas de conteúdo; todo Caso é criado pelo CMS, sem seed obrigatório. Consulte [a arquitetura](docs/ACV_ARCHITECTURE.md), [desenvolvimento local](docs/ACV_LOCAL_DEVELOPMENT.md) e [status do MVP](docs/ACV_IMPLEMENTATION_STATUS.md).
+
 ## Desenvolvimento sem Docker
 
 Use Python 3.11, PostgreSQL e Redis locais. Crie um ambiente virtual, instale `requirements-dev.txt`, configure as variáveis e execute:

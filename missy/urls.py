@@ -18,6 +18,8 @@ urlpatterns = [
     path("appearances/", include("appearances.urls")),
     path("discipleships/", include("followups.urls")),
     path("events/", include("events.urls")),
+    path("acv/", include("learning.urls")),
+    path("api/acv/v1/", include("learning.api_urls")),
 ]
 
 if settings.DEBUG:

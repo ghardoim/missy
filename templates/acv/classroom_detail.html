@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><div><h1>{{ classroom.name }}</h1><p>Código de entrada: <strong>{{ classroom.access_code }}</strong></p></div>{% if perms.classrooms.change_classroom %}<a class="button secondary" href="{% url 'classroom_update' classroom.pk %}">Editar</a>{% endif %}</div>
+<div class="grid-two">
+  <section class="card"><h2>Matrículas</h2><ul class="clean-list">{% for enrollment in classroom.enrollments.all %}<li><a href="{% url 'student_dossier_for' enrollment.student.pk %}">{{ enrollment.student.person.name }}</a><span>{{ enrollment.get_status_display }} {% if perms.classrooms.change_enrollment %}<form method="post" action="{% url 'enrollment_toggle' enrollment.pk %}">{% csrf_token %}<button class="link-button">Alternar</button></form>{% endif %}</span></li>{% empty %}<li>Nenhum aluno matriculado.</li>{% endfor %}</ul>{% if perms.classrooms.add_enrollment %}<form method="post" class="stack compact">{% csrf_token %}{{ form.as_div }}<button class="button">Matricular</button></form>{% endif %}</section>
+  <section class="card"><h2>Progresso e tentativas</h2><ul class="clean-list">{% for progress in progresses %}<li><a href="{% url 'progress_review' progress.pk %}">{{ progress.student.person.name }} — {{ progress.release.case_version.learning_case.title }}</a><span>{{ progress.percentage|floatformat:0 }}%</span></li>{% empty %}<li>Nenhum Caso iniciado.</li>{% endfor %}</ul></section>
+</div>
+{% endblock %}

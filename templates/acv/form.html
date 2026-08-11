@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · ACV{% endblock %}
+{% block content %}
+<div class="page-header"><div><h1>{{ title }}</h1><p>Agência Código da Verdade</p></div></div>
+<section class="card form-card"><form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}{{ form.as_div }}<button class="button">Salvar</button></form></section>
+{% endblock %}
